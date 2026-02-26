@@ -1,6 +1,6 @@
 """Tests for configuration management."""
 
-from video_audio_extraction.config import get_config, reload_config
+from video_audio_extraction.config import AppConfig, get_config, reload_config
 
 
 def test_get_config() -> None:
@@ -9,6 +9,17 @@ def test_get_config() -> None:
     assert config is not None
     assert hasattr(config, "debug")
     assert hasattr(config, "config_path")
+
+
+def test_config_defaults() -> None:
+    """Test that config has correct default values for project-specific fields."""
+    config = AppConfig()
+    assert config.device == "auto"
+    assert config.compute_type == "float16"
+    assert config.default_model == "base"
+    assert config.audio_format == "mp3"
+    assert config.ffmpeg_location is None
+    assert config.cuda_lib_path is None
 
 
 def test_config_singleton() -> None:
@@ -22,7 +33,5 @@ def test_reload_config() -> None:
     """Test reloading configuration."""
     config1 = get_config()
     config2 = reload_config()
-    # Should be new instance after reload
     assert config1 is not config2
-    # But should have same values (unless env changed)
     assert config1.debug == config2.debug

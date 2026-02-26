@@ -10,7 +10,7 @@ class AppConfig(BaseSettings):
     """Application configuration loaded from environment and config file."""
 
     model_config = SettingsConfigDict(
-        env_prefix="{{project_slug|upper}}_",
+        env_prefix="VIDEO_AUDIO_EXTRACTION_",
         env_file=".env",
         case_sensitive=False,
     )
@@ -22,9 +22,35 @@ class AppConfig(BaseSettings):
         description="Path to config file",
     )
 
-    # Example settings - customize as needed
-    output_format: str = Field(default="text", description="Output format (text, json, yaml)")
-    max_items: int = Field(default=100, description="Maximum items to process")
+    # Transcription settings
+    device: str = Field(
+        default="auto",
+        description="Device for whisper inference (auto, cuda, cpu)",
+    )
+    compute_type: str = Field(
+        default="float16",
+        description="Compute type for whisper model",
+    )
+    default_model: str = Field(
+        default="base",
+        description="Default whisper model size (tiny, base, small, medium, large-v3)",
+    )
+
+    # Audio settings
+    audio_format: str = Field(
+        default="mp3",
+        description="Audio format for extraction (mp3, wav, opus)",
+    )
+
+    # External tool paths (auto-detected if not set)
+    ffmpeg_location: str | None = Field(
+        default=None,
+        description="Path to ffmpeg binary; auto-detected via shutil.which if not set",
+    )
+    cuda_lib_path: str | None = Field(
+        default=None,
+        description="Path to CUDA libraries; auto-detected from Ollama path if not set",
+    )
 
 
 _config: AppConfig | None = None
