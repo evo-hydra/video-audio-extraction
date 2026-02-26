@@ -188,6 +188,8 @@ def transcribe(
                 device=device,
                 compute_type=config.compute_type,
                 cuda_lib_path=cuda_lib_path,
+                beam_size=config.beam_size,
+                vad_filter=config.vad_filter,
             )
 
         # Save as markdown

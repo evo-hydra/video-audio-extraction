@@ -1,5 +1,8 @@
 """Tests for configuration management."""
 
+import pytest
+from pydantic import ValidationError
+
 from video_audio_extraction.config import AppConfig, get_config, reload_config
 
 
@@ -18,8 +21,22 @@ def test_config_defaults() -> None:
     assert config.compute_type == "float16"
     assert config.default_model == "base"
     assert config.audio_format == "mp3"
+    assert config.beam_size == 5
+    assert config.vad_filter is True
     assert config.ffmpeg_location is None
     assert config.cuda_lib_path is None
+
+
+def test_config_rejects_invalid_device() -> None:
+    """Test that invalid device values are rejected."""
+    with pytest.raises(ValidationError, match="device"):
+        AppConfig(device="tpu")
+
+
+def test_config_rejects_invalid_audio_format() -> None:
+    """Test that invalid audio format values are rejected."""
+    with pytest.raises(ValidationError, match="audio_format"):
+        AppConfig(audio_format="flac")
 
 
 def test_config_singleton() -> None:

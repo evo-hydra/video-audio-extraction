@@ -41,6 +41,8 @@ def transcribe_audio(
     device: str = "auto",
     compute_type: str = "float16",
     cuda_lib_path: Path | None = None,
+    beam_size: int = 5,
+    vad_filter: bool = True,
 ) -> str:
     """
     Transcribe an audio file using faster-whisper.
@@ -52,6 +54,8 @@ def transcribe_audio(
         device: Device to use (auto, cuda, cpu)
         compute_type: Compute type for the model (float16, int8, etc.)
         cuda_lib_path: Path to CUDA libraries. Uses default Ollama path if None.
+        beam_size: Beam size for decoding.
+        vad_filter: Enable voice activity detection filter.
 
     Returns:
         Full transcript text
@@ -72,8 +76,8 @@ def transcribe_audio(
     segments, _info = model.transcribe(
         str(audio_path),
         language=language,
-        beam_size=5,
-        vad_filter=True,
+        beam_size=beam_size,
+        vad_filter=vad_filter,
     )
 
     transcript_parts = []

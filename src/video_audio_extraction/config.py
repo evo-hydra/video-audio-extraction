@@ -1,6 +1,7 @@
 """Configuration management."""
 
 from pathlib import Path
+from typing import Literal
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -23,7 +24,7 @@ class AppConfig(BaseSettings):
     )
 
     # Transcription settings
-    device: str = Field(
+    device: Literal["auto", "cuda", "cpu"] = Field(
         default="auto",
         description="Device for whisper inference (auto, cuda, cpu)",
     )
@@ -35,9 +36,17 @@ class AppConfig(BaseSettings):
         default="base",
         description="Default whisper model size (tiny, base, small, medium, large-v3)",
     )
+    beam_size: int = Field(
+        default=5,
+        description="Beam size for transcription decoding",
+    )
+    vad_filter: bool = Field(
+        default=True,
+        description="Enable voice activity detection filter",
+    )
 
     # Audio settings
-    audio_format: str = Field(
+    audio_format: Literal["mp3", "wav", "opus"] = Field(
         default="mp3",
         description="Audio format for extraction (mp3, wav, opus)",
     )
