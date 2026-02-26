@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "halcyon-intelligence": {
+      "command": "node",
+      "args": [
+        "/home/evo-nirvana/dev/projects/halcyon/halcyon_intelligence/mcp-server/dist/server.js"
+      ],
+      "env": {
+        "HALCYON_PROJECT_ROOT": "/home/evo-nirvana/dev/projects/halcyon"
+      }
+    }
+  }
+}

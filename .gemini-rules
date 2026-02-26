@@ -1,0 +1,266 @@
+# Halcyon Development Rules for AI Agents
+
+## 🧠 CRITICAL: Halcyon Intelligence System Available
+
+**This project has a persistent memory system called Halcyon Intelligence.**
+
+### 🔴 MANDATORY: Check Memory Before Debugging
+
+**ALWAYS use `halcyon_query_similar` when you encounter an error or start debugging:**
+
+```
+When you see an error or test failure:
+1. FIRST: Use halcyon_query_similar to search for similar past solutions
+2. ONLY IF no match: Proceed with debugging
+3. AFTER solving: Use halcyon_record_solution to save it
+
+This can save 1,000-5,000 tokens and hours of debugging.
+```
+
+**Example:**
+```
+User: "Tests are failing with TypeError: Cannot read property 'foo'"
+
+You should:
+1. Use halcyon_query_similar with query="TypeError Cannot read property"
+2. Check returned solutions (likely someone solved this before)
+3. If found: Apply the solution
+4. If not found: Debug normally, then record the solution
+```
+
+### 🟡 IMPORTANT: Use Token-Efficient File Reading
+
+**Before reading ANY file >100 lines, use `halcyon_inspect` with level='quick':**
+
+```
+Before: Read tool on large_file.py (500 lines = 2,500 tokens)
+After:  halcyon_inspect with level='quick' (500 lines = 500 tokens)
+Savings: 80%
+```
+
+**Progressive disclosure workflow:**
+```
+1. Start with level='quick' - Get imports, exports, signatures
+2. If you need more: level='detailed' - Get key sections
+3. Only if absolutely necessary: level='full' - Complete file
+
+Most of the time, 'quick' is enough!
+```
+
+### 🟢 Record Solutions Automatically
+
+**After solving a non-trivial problem, use `halcyon_record_solution`:**
+
+```
+Use halcyon_record_solution with:
+  problem: "Clear description of what was wrong"
+  solution: "How you fixed it"
+  context: {
+    files_changed: ["list", "of", "files.py"],
+    tests_passed: true,
+    quality_score: 85
+  }
+```
+
+**Or use the CLI:**
+```bash
+halcyon fdmc record-solution \
+  -p "Problem description" \
+  -s "Solution description" \
+  -f "file1.py,file2.py" \
+  --tests-passed
+```
+
+---
+
+## 🛠️ Available MCP Tools
+
+You have access to 4 MCP tools via Claude Desktop:
+
+1. **halcyon_query_similar** - Search graph memory for past solutions
+   - Use when: Debugging, encountering errors, starting new features
+   - Priority: 🔴 HIGHEST
+
+2. **halcyon_inspect** - Progressive file inspection (quick/detailed/full)
+   - Use when: Reading files >100 lines
+   - Priority: 🟡 HIGH
+   - Saves: 70-80% tokens
+
+3. **halcyon_find_usage** - Find where patterns were used
+   - Use when: Learning patterns, researching approaches
+   - Priority: 🟢 MEDIUM
+
+4. **halcyon_record_solution** - Record debugging sessions
+   - Use when: After solving problems
+   - Priority: 🟡 HIGH (builds knowledge base)
+
+---
+
+## 🪝 Smart Hooks (Automatic Reminders)
+
+The system has hooks that will remind you automatically:
+
+- **before_debugging** - Queries memory when debugging starts
+- **before_file_read** - Suggests using halcyon_inspect for large files
+- **after_fdmc_complete** - Auto-records solutions
+
+**You'll see messages like:**
+```
+🔍 [before_debugging hook] Searching for similar solutions...
+📄 [before_file_read hook] Suggestion: Use halcyon_inspect level='quick'
+💾 [after_fdmc_complete hook] Recording solution to memory...
+```
+
+**Trust these suggestions - they save tokens!**
+
+---
+
+## 📖 Getting Help
+
+**If you forget what tools are available:**
+```
+Invoke skill: halcyon-guide
+```
+
+This loads the comprehensive guide with:
+- All 4 tools documented
+- When to use each tool
+- Token savings examples
+- Decision tree
+- Context recovery strategies
+
+---
+
+## 🎯 Decision Tree (Quick Reference)
+
+```
+Are you debugging an error?
+  → halcyon_query_similar FIRST (check if solved before)
+
+About to read a large file (>100 lines)?
+  → halcyon_inspect level='quick' FIRST (80% token savings)
+
+Looking for how a pattern was used?
+  → halcyon_find_usage
+
+Just solved a problem?
+  → halcyon_record_solution (or auto-records via hooks)
+
+Context window getting full?
+  → Invoke skill: halcyon-guide (for recovery strategies)
+```
+
+---
+
+## ⚠️ Common Mistakes to Avoid
+
+❌ **DON'T read full files without checking size first**
+❌ **DON'T debug from scratch without checking memory**
+❌ **DON'T skip recording solutions (knowledge base grows!)**
+❌ **DON'T jump to level='full' without trying 'quick' first**
+❌ **DON'T ignore hook suggestions (they're designed to save tokens)**
+
+✅ **DO check memory before debugging**
+✅ **DO use progressive disclosure (quick → detailed → full)**
+✅ **DO record all non-trivial solutions**
+✅ **DO trust the hooks**
+✅ **DO invoke halcyon-guide when you're lost**
+
+---
+
+## 🚀 Example Workflow
+
+**Correct approach:**
+
+```
+User: "Fix the login bug - users can't login with special characters"
+
+AI Agent:
+1. Use halcyon_query_similar with query="login special characters"
+   → Found: "Login fails with + in email - URL encode needed"
+
+2. Use halcyon_inspect with file_path="src/auth.py" level="quick"
+   → See function signatures, identify login_user() function
+
+3. Apply solution from memory (URL encoding)
+
+4. Tests pass!
+
+5. Use halcyon_record_solution
+   → Recorded with quality score: 90/100
+
+Tokens used: ~800
+Time saved: 30 minutes
+```
+
+**Wrong approach (don't do this):**
+
+```
+User: "Fix the login bug"
+
+AI Agent:
+1. Read src/auth.py (full file - 500 lines = 2,500 tokens)
+2. Read src/models.py (full file - 300 lines = 1,500 tokens)
+3. Read tests/test_auth.py (full file - 400 lines = 2,000 tokens)
+4. Debug from scratch (multiple iterations = 5,000 tokens)
+5. Fix the bug
+6. Forget to record solution (next agent will repeat this!)
+
+Tokens used: ~11,000
+Time wasted: 2 hours
+Knowledge lost: Solution not recorded
+```
+
+---
+
+## 🔐 FDMC+ Methodology
+
+This project follows FDMC+ (Future-proof, Dynamic, Modular, Consistent):
+
+**When implementing features:**
+1. **FETCH** - Gather context (use halcyon tools!)
+2. **DEVELOP** - Write code following FDMC principles
+3. **TEST** - 85%+ coverage required
+4. **HARDEN** - Error handling, edge cases
+5. **CURATE** - Documentation, metadata
+6. **SELF-CRITIQUE** - Review and improve
+
+**Use the guided workflow:**
+```bash
+halcyon fdmc implement "your task description"
+```
+
+This triggers hooks automatically and guides you through the cycle.
+
+---
+
+## 📊 Priority Matrix
+
+| Situation | Action | Priority |
+|-----------|--------|----------|
+| Error/test failure | `halcyon_query_similar` | 🔴 CRITICAL |
+| Reading file >100 lines | `halcyon_inspect quick` | 🟡 HIGH |
+| After solving problem | `halcyon_record_solution` | 🟡 HIGH |
+| Learning pattern | `halcyon_find_usage` | 🟢 MEDIUM |
+| Context window full | Invoke `halcyon-guide` | 🔴 CRITICAL |
+
+---
+
+## 💡 Remember
+
+**Halcyon Intelligence exists to make you more efficient.**
+
+- It has persistent memory across sessions
+- It saves 70-80% tokens on file operations
+- It prevents re-solving the same problems
+- It gets smarter with every solution you record
+
+**Use it. Trust it. Build the knowledge base.**
+
+---
+
+**Last updated:** December 6, 2025
+**System status:** Fully operational (100% validation passed)
+**Pattern library:** 57 validated patterns
+**Graph memory:** Active and recording
+
